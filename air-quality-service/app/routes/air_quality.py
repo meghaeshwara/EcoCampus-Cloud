@@ -43,3 +43,26 @@ def get_reading(reading_id: int, db: Session = Depends(get_db)):
         )
 
     return reading
+
+@router.delete("/readings/{reading_id}")
+def delete_reading(
+    reading_id: int,
+    db: Session = Depends(get_db)
+):
+    reading = db.query(AirQualityReading).filter(
+        AirQualityReading.id == reading_id
+    ).first()
+
+    if reading is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Air quality reading not found"
+        )
+
+    db.delete(reading)
+    db.commit()
+
+    return {
+        "message": "Air quality reading deleted successfully",
+        "id": reading_id
+    }

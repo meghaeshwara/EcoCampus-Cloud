@@ -11,6 +11,9 @@ import {
   CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts'
 
+import EnergyManagement from './pages/EnergyManagement'
+import AirQuality from './pages/AirQuality'
+
 const menuItems = [
   { name: 'Dashboard', icon: LayoutDashboard },
   { name: 'Energy Management', icon: Zap },
@@ -324,7 +327,12 @@ function App() {
                 </section>
               </div>
             </>
-          ) : (
+            ) : activePage === 'Energy Management' ? (
+            <EnergyManagement />
+          ) : activePage === 'Air Quality' ? (
+            <AirQuality />
+          )
+           : (
             <section className="rounded-xl border border-slate-200 bg-white p-8">
               <p className="text-sm text-blue-700">EcoCampus Workspace</p>
               <h1 className="mt-2 text-2xl font-bold">{activePage}</h1>

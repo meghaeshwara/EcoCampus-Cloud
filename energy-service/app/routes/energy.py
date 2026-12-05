@@ -62,3 +62,25 @@ def get_reading(
         )
 
     return reading
+
+
+@router.delete("/readings/{reading_id}")
+def delete_reading(reading_id: int, db: Session = Depends(get_db)):
+    reading = db.query(EnergyReading).filter(
+        EnergyReading.id == reading_id
+    ).first()
+
+    if reading is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Energy reading not found"
+        )
+
+    db.delete(reading)
+    db.commit()
+
+    return {
+        "message": "Energy reading deleted successfully",
+        "id": reading_id
+    }
+
