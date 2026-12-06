@@ -1,0 +1,53 @@
+
+services:
+  energy:
+    build:
+      context: ./energy-service
+    image: ecocampus-energy:latest
+    container_name: ecocampus-energy
+    ports:
+      - "8001:8001"
+    environment:
+      DATABASE_URL: sqlite:////data/energy.db
+    volumes:
+      - ./docker-data/energy:/data
+    restart: unless-stopped
+
+  air-quality:
+    build:
+      context: ./air-quality-service
+    image: ecocampus-air-quality:latest
+    container_name: ecocampus-air-quality
+    ports:
+      - "8002:8002"
+    environment:
+      DATABASE_URL: sqlite:////data/air_quality.db
+    volumes:
+      - ./docker-data/air-quality:/data
+    restart: unless-stopped
+
+  booking:
+    build:
+      context: ./booking-service
+    image: ecocampus-booking:latest
+    container_name: ecocampus-booking
+    ports:
+      - "8003:8003"
+    environment:
+      DATABASE_URL: sqlite:////data/booking.db
+    volumes:
+      - ./docker-data/booking:/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    image: ecocampus-frontend:latest
+    container_name: ecocampus-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - energy
+      - air-quality
+      - booking
+    restart: unless-stopped

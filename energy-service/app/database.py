@@ -1,9 +1,9 @@
-
+import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
 # SQLite database location
-DATABASE_URL = "sqlite:///./energy.db"
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./energy.db")
 
 # Create database engine
 engine = create_engine(
