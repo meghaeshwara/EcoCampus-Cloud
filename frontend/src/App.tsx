@@ -13,6 +13,8 @@ import {
 
 import EnergyManagement from './pages/EnergyManagement'
 import AirQuality from './pages/AirQuality'
+import FacilityBooking from "./pages/FacilityBooking";
+import MaintenanceTickets from "./pages/MaintenanceTickets";
 
 const menuItems = [
   { name: 'Dashboard', icon: LayoutDashboard },
@@ -331,8 +333,11 @@ function App() {
             <EnergyManagement />
           ) : activePage === 'Air Quality' ? (
             <AirQuality />
-          )
-           : (
+          ): activePage === 'Facility Booking' ? (
+            <FacilityBooking />
+          ) : activePage === 'Maintenance Tickets' ? (
+            <MaintenanceTickets />  
+          ) : (
             <section className="rounded-xl border border-slate-200 bg-white p-8">
               <p className="text-sm text-blue-700">EcoCampus Workspace</p>
               <h1 className="mt-2 text-2xl font-bold">{activePage}</h1>
