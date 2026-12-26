@@ -28,3 +28,23 @@ frontend-backup-dashboard/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# CI virtual environment
+.venv-ci/
+
+# Docker image archives
+*.tar
+
+# Ansible temporary recovery files
+ansible/restore-test/
+
+# Terraform local files and state
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Packaged Helm chart releases
+helm/*.tgz
+ingress-nginx.yaml

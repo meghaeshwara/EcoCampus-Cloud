@@ -1,0 +1,38 @@
+﻿apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ecocampus-ingress
+  namespace: ecocampus
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:
+        paths:
+          - path: /energy
+            pathType: Prefix
+            backend:
+              service:
+                name: energy-service
+                port:
+                  number: 8001
+          - path: /air-quality
+            pathType: Prefix
+            backend:
+              service:
+                name: air-quality-service
+                port:
+                  number: 8002
+          - path: /facility
+            pathType: Prefix
+            backend:
+              service:
+                name: booking-service
+                port:
+                  number: 8003
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend-service
+                port:
+                  number: 80

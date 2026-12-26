@@ -2,7 +2,7 @@
 import axios from 'axios'
 
 const airQualityApi = axios.create({
-  baseURL: 'http://localhost:8002',
+  baseURL: 'http://localhost:8082',
   headers: {
     'Content-Type': 'application/json',
   },

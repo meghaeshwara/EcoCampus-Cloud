@@ -1,0 +1,8 @@
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ecocampus
+  labels:
+    app: ecocampus
+    environment: development

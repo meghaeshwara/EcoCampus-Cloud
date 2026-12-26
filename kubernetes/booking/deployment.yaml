@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking-service
+  namespace: ecocampus
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: booking-service
+  template:
+    metadata:
+      labels:
+        app: booking-service
+    spec:
+      containers:
+        - name: booking
+          image: ecocampus-booking:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8003
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          env:
+            - name: DATABASE_URL
+              value: "sqlite:////data/booking.db"
+          volumeMounts:
+            - name: booking-data
+              mountPath: /data
+      volumes:
+        - name: booking-data
+          persistentVolumeClaim:
+            claimName: booking-data-pvc

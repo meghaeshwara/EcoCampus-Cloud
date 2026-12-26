@@ -1,0 +1,32 @@
+---
+- name: EcoCampus Kubernetes Health Check
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Check Kubernetes cluster nodes
+      kubernetes.core.k8s_info:
+        api_version: v1
+        kind: Node
+        kubeconfig: /mnt/c/Users/asus/.kube/config
+      register: cluster_nodes
+
+    - name: Display cluster nodes
+      ansible.builtin.debug:
+        msg: "Kubernetes nodes found: {{ cluster_nodes.resources | length }}"
+
+    - name: Check EcoCampus namespace
+      kubernetes.core.k8s_info:
+        api_version: v1
+        kind: Pod
+        namespace: ecocampus
+        kubeconfig: /mnt/c/Users/asus/.kube/config
+      register: ecocampus_pods
+
+    - name: Display EcoCampus pod status
+      ansible.builtin.debug:
+        msg: "{{ item.metadata.name }} | Status: {{ item.status.phase }} | Ready: {{ item.status.containerStatuses | selectattr('ready', 'equalto', true) | list | length }}/{{ item.status.containerStatuses | length }}"
+      loop: "{{ ecocampus_pods.resources }}"
+      loop_control:
+        label: "{{ item.metadata.name }}"

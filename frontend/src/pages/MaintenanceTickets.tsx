@@ -30,7 +30,6 @@ export default function MaintenanceTickets() {
 
   const loadTickets = async () => {
     try {
-      setError("");
       const data = await getTickets();
       setTickets(data);
     } catch {
@@ -41,7 +40,11 @@ export default function MaintenanceTickets() {
   };
 
   useEffect(() => {
-    loadTickets();
+    const initializeTickets = async () => {
+      await loadTickets();
+    };
+
+    void initializeTickets();
   }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {

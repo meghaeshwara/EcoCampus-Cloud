@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: air-quality-db-restore
+  namespace: ecocampus
+spec:
+  restartPolicy: Never
+  containers:
+    - name: restore
+      image: ecocampus-air-quality:latest
+      imagePullPolicy: Never
+      command: ["sh", "-c", "sleep 3600"]
+      volumeMounts:
+        - name: air-quality-data
+          mountPath: /data
+  volumes:
+    - name: air-quality-data
+      persistentVolumeClaim:
+        claimName: air-quality-data-pvc

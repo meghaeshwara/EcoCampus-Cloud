@@ -38,7 +38,6 @@ export default function EnergyManagement() {
 
   const loadReadings = async () => {
     try {
-      setError('')
       const data = await getEnergyReadings()
       setReadings(data)
     } catch {
@@ -49,7 +48,11 @@ export default function EnergyManagement() {
   }
 
   useEffect(() => {
-    loadReadings()
+    const initializeReadings = async () => {
+      await loadReadings()
+    }
+
+    void initializeReadings()
   }, [])
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {

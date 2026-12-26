@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: air-quality-service
+  namespace: ecocampus
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: air-quality-service
+  template:
+    metadata:
+      labels:
+        app: air-quality-service
+    spec:
+      containers:
+        - name: air-quality
+          image: ecocampus-air-quality:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8002
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          env:
+            - name: DATABASE_URL
+              value: "sqlite:////data/air_quality.db"
+          volumeMounts:
+            - name: air-quality-data
+              mountPath: /data
+      volumes:
+        - name: air-quality-data
+          persistentVolumeClaim:
+            claimName: air-quality-data-pvc

@@ -1,0 +1,49 @@
+{{- range $key, $service := .Values.services }}
+{{- if $service.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $service.name }}
+  namespace: {{ $.Values.namespace }}
+  labels:
+    app: {{ $service.name }}
+spec:
+  replicas: {{ $service.replicas }}
+  selector:
+    matchLabels:
+      app: {{ $service.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ $service.name }}
+    spec:
+      containers:
+        - name: {{ $service.name }}
+          image: {{ $service.image }}
+          imagePullPolicy: {{ $.Values.imagePullPolicy }}
+          ports:
+            - containerPort: {{ $service.port }}
+          {{- if ne $key "frontend" }}
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          env:
+            - name: DATABASE_URL
+              value: {{ $service.databaseUrl | quote }}
+          volumeMounts:
+            - name: data
+              mountPath: {{ $service.storagePath }}
+          {{- end }}
+      {{- if ne $key "frontend" }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ $service.pvc }}
+      {{- end }}
+---
+{{- end }}
+{{- end }}

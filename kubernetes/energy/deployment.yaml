@@ -1,0 +1,39 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: energy-service
+  namespace: ecocampus
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: energy-service
+  template:
+    metadata:
+      labels:
+        app: energy-service
+    spec:
+      containers:
+        - name: energy
+          image: ecocampus-energy:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8001
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          env:
+            - name: DATABASE_URL
+              value: "sqlite:////data/energy.db"
+          volumeMounts:
+            - name: energy-data
+              mountPath: /data
+      volumes:
+        - name: energy-data
+          persistentVolumeClaim:
+            claimName: energy-data-pvc

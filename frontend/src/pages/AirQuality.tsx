@@ -48,7 +48,6 @@ export default function AirQuality() {
 
   const loadReadings = async () => {
     try {
-      setError('')
       const data = await getAirQualityReadings()
       setReadings(data)
     } catch {
@@ -59,7 +58,11 @@ export default function AirQuality() {
   }
 
   useEffect(() => {
-    loadReadings()
+    const initializeReadings = async () => {
+      await loadReadings()
+    }
+
+    void initializeReadings()
   }, [])
 
   const updateField = (field: keyof AirQualityCreate, value: string) => {

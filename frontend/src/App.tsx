@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import type { LucideIcon } from 'lucide-react'
 import {
   LayoutDashboard, Zap, Wind, CalendarDays,
   Ticket, Settings, Search, Bell, ChevronDown,
@@ -356,8 +357,20 @@ function App() {
   )
 }
 
-function MetricCard({ title, value, detail, icon: Icon, color }: any) {
-  const styles: Record<string, string> = {
+function MetricCard({
+  title,
+  value,
+  detail,
+  icon: Icon,
+  color,
+}: {
+  title: string
+  value: string
+  detail: string
+  icon: LucideIcon
+  color: 'blue' | 'teal' | 'violet' | 'amber'
+}) {
+    const styles: Record<string, string> = {
     blue: 'bg-blue-50 text-blue-700',
     teal: 'bg-teal-50 text-teal-700',
     violet: 'bg-violet-50 text-violet-700',
@@ -378,7 +391,15 @@ function MetricCard({ title, value, detail, icon: Icon, color }: any) {
   )
 }
 
-function EnvironmentItem({ label, value, percent }: any) {
+function EnvironmentItem({
+  label,
+  value,
+  percent,
+}: {
+  label: string
+  value: string
+  percent: number
+}) {
   return (
     <div>
       <div className="mb-2 flex justify-between text-sm">
@@ -395,7 +416,17 @@ function EnvironmentItem({ label, value, percent }: any) {
   )
 }
 
-function ActivityItem({ icon: Icon, title, subtitle, status }: any) {
+function ActivityItem({
+  icon: Icon,
+  title,
+  subtitle,
+  status,
+}: {
+  icon: LucideIcon
+  title: string
+  subtitle: string
+  status: string
+}) {
   return (
     <div className="flex items-center gap-3 border-b border-slate-100 py-4 last:border-0">
       <div className="rounded-lg bg-blue-50 p-3 text-blue-700">
@@ -411,5 +442,6 @@ function ActivityItem({ icon: Icon, title, subtitle, status }: any) {
     </div>
   )
 }
+
 
 export default App

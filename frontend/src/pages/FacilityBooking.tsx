@@ -29,7 +29,6 @@ export default function FacilityBooking() {
 
   const loadBookings = async () => {
     try {
-      setError("");
       const data = await getBookings();
       setBookings(data);
     } catch {
@@ -40,7 +39,11 @@ export default function FacilityBooking() {
   };
 
   useEffect(() => {
-    loadBookings();
+    const initializeBookings = async () => {
+      await loadBookings();
+    };
+
+    void initializeBookings();
   }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {

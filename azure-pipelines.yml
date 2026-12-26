@@ -1,0 +1,84 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Validate
+    displayName: Validate EcoCampus applications
+    jobs:
+      - job: BackendDependencies
+        displayName: Install backend dependencies
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.12'
+
+          - script: |
+              python -m pip install --upgrade pip
+              for service in energy-service air-quality-service booking-service; do
+                echo "Installing dependencies for $service"
+                python -m pip install -r "$service/requirements.txt"
+              done
+            displayName: Install Python dependencies
+
+          - script: python -m pip install -r requirements-test.txt
+            displayName: Install backend testing dependencies
+
+          - script: python -m pytest -v
+            workingDirectory: energy-service
+            displayName: Test Energy Service
+
+          - script: python -m pytest -v
+            workingDirectory: air-quality-service
+            displayName: Test Air Quality Service
+
+          - script: python -m pytest -v
+            workingDirectory: booking-service
+            displayName: Test Booking and Ticketing Service
+
+      - job: FrontendValidation
+        displayName: Lint and build frontend
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '22.x'
+
+          - script: npm ci
+            workingDirectory: frontend
+            displayName: Install frontend dependencies
+
+          - script: npm run lint
+            workingDirectory: frontend
+            displayName: Run frontend lint
+
+          - script: npm run build
+            workingDirectory: frontend
+            displayName: Build frontend
+
+  - stage: DockerBuild
+    displayName: Build Docker images
+    dependsOn: Validate
+    jobs:
+      - job: BuildImages
+        displayName: Build all EcoCampus images
+        steps:
+          - script: docker build -t ecocampus-energy:ci ./energy-service
+            displayName: Build Energy image
+
+          - script: docker build -t ecocampus-air-quality:ci ./air-quality-service
+            displayName: Build Air Quality image
+
+          - script: docker build -t ecocampus-booking:ci ./booking-service
+            displayName: Build Booking image
+
+          - script: docker build -t ecocampus-frontend:ci ./frontend
+            displayName: Build Frontend image

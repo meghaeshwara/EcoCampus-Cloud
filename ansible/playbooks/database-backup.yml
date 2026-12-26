@@ -1,0 +1,75 @@
+
+---
+- name: EcoCampus Database Backup
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    backup_dir: /mnt/c/EcoCampus-Cloud/ansible/backups
+    namespace: ecocampus
+
+  tasks:
+    - name: Create backup directory
+      ansible.builtin.file:
+        path: "{{ backup_dir }}"
+        state: directory
+        mode: "0775"
+
+    - name: Create Energy database snapshot
+      ansible.builtin.command:
+        argv:
+          - kubectl
+          - exec
+          - -n
+          - "{{ namespace }}"
+          - deployment/energy-service
+          - --
+          - python
+          - -c
+          - "import sqlite3; s=sqlite3.connect('/data/energy.db'); d=sqlite3.connect('/tmp/energy-backup.db'); s.backup(d); d.close(); s.close()"
+
+    - name: Copy Energy database backup
+      ansible.builtin.shell: |
+        POD=$(kubectl get pod -n {{ namespace }} -l app=energy-service -o jsonpath='{.items[0].metadata.name}')
+        kubectl cp -n {{ namespace }} "$POD:/tmp/energy-backup.db" "{{ backup_dir }}/energy-backup.db"
+
+    - name: Create Air Quality database snapshot
+      ansible.builtin.command:
+        argv:
+          - kubectl
+          - exec
+          - -n
+          - "{{ namespace }}"
+          - deployment/air-quality-service
+          - --
+          - python
+          - -c
+          - "import sqlite3; s=sqlite3.connect('/data/air_quality.db'); d=sqlite3.connect('/tmp/air-quality-backup.db'); s.backup(d); d.close(); s.close()"
+
+    - name: Copy Air Quality database backup
+      ansible.builtin.shell: |
+        POD=$(kubectl get pod -n {{ namespace }} -l app=air-quality-service -o jsonpath='{.items[0].metadata.name}')
+        kubectl cp -n {{ namespace }} "$POD:/tmp/air-quality-backup.db" "{{ backup_dir }}/air-quality-backup.db"
+
+    - name: Create Booking database snapshot
+      ansible.builtin.command:
+        argv:
+          - kubectl
+          - exec
+          - -n
+          - "{{ namespace }}"
+          - deployment/booking-service
+          - --
+          - python
+          - -c
+          - "import sqlite3; s=sqlite3.connect('/data/booking.db'); d=sqlite3.connect('/tmp/booking-backup.db'); s.backup(d); d.close(); s.close()"
+
+    - name: Copy Booking database backup
+      ansible.builtin.shell: |
+        POD=$(kubectl get pod -n {{ namespace }} -l app=booking-service -o jsonpath='{.items[0].metadata.name}')
+        kubectl cp -n {{ namespace }} "$POD:/tmp/booking-backup.db" "{{ backup_dir }}/booking-backup.db"
+
+    - name: Display backup completion
+      ansible.builtin.debug:
+        msg: "All three EcoCampus database backups completed."
