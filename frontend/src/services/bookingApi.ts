@@ -2,7 +2,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://localhost:8082/facility",
+  baseURL: "/facility",
 });
 
 export interface Booking {
