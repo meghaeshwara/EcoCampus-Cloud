@@ -4,3 +4,7 @@ dist
 .git
 .vscode
 *.log
+.env
+.env.*
+*.pem
+*.key
